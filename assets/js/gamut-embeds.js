@@ -7,7 +7,12 @@
     const theme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     document.querySelectorAll("iframe[data-gamut-scene]").forEach((frame) => {
       const src = `${frame.dataset.gamutScene}&lock=1&bg=transparent&theme=${theme}`;
-      if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+      if (frame.getAttribute("src") === src) return;
+      // The options live in the URL fragment, and changing only the fragment of a loaded frame
+      // does not reload it: GAMUT reads them at start-up. A fresh frame forces a real load.
+      const fresh = frame.cloneNode(false);
+      fresh.setAttribute("src", src);
+      frame.replaceWith(fresh);
     });
   }
 
